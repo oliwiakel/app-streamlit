@@ -11,6 +11,8 @@ import webbrowser
 import gdown
 import plotly.express as px
 import plotly.graph_objects as go
+import matplotlib.pyplot as plt
+import seaborn as sns
 from rdkit import Chem
 from rdkit.Chem import AllChem
 from rdkit.Chem import Draw
@@ -104,6 +106,23 @@ with c4:
     x_col = st.selectbox("Oś X", DESKRYPTORY, index=4)
 with c5:
     y_col = st.selectbox("Oś Y", DESKRYPTORY, index=3)
+    
+# ---------------- Czwarta warstwa: macierz korelacji
+st.divider()
+st.subheader("Macierz korelacji deskryptorów")
+
+kolumny_korelacji = ["MolWt", "HAC", "HA_MolWt", "Hal", "ASF", "ASA", "Val"]
+metoda = st.selectbox("Metoda korelacji", ["pearson", "spearman", "kendall"], index=0)
+
+corr = df[kolumny_korelacji].dropna().corr(method=metoda)
+
+sns.set_theme(style="white", context="talk")
+fig3, ax = plt.subplots(figsize=(8.5, 7.2))
+sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm",
+            vmin=-1, vmax=1, square=True, ax=ax)
+ax.set_title(f"Korelacja ({metoda})", weight="bold")
+plt.tight_layout()
+st.pyplot(fig3)
 
 fig2 = px.scatter(df, x=x_col, y=y_col, hover_name="Nazwy", opacity=0.6)
 st.plotly_chart(fig2, use_container_width=True)
